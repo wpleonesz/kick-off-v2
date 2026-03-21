@@ -28,7 +28,8 @@ model Base_user {
   accountTypeId    Int?
   logs             Audit_log[]
   courts           courts[]
-  bookings         bookings[]
+  bookings         bookings[]          @relation("bookingPlayer")
+  refereedBookings bookings[]          @relation("bookingReferee")
 }
 
 model Base_person {
@@ -236,17 +237,20 @@ model courtShedules {
 }
 
 model bookings {
-  id         Int           @id @default(autoincrement())
-  active     Boolean       @default(true)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
-  date       DateTime // Fecha de la reserva
-  status     String        @default("pending") // pending | confirmed | cancelled
-  notes      String? // Notas opcionales
-  courtId    Int
-  court      courts        @relation(fields: [courtId], references: [id])
-  scheduleId Int
-  schedule   courtShedules @relation(fields: [scheduleId], references: [id])
-  userId     Int
-  user       Base_user     @relation(fields: [userId], references: [id])
+  id              Int           @id @default(autoincrement())
+  active          Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  date            DateTime // Fecha de la reserva
+  status          String        @default("pending") // pending | confirmed | cancelled
+  notes           String? // Notas opcionales
+  requiresReferee Boolean       @default(false)
+  courtId         Int
+  court           courts        @relation(fields: [courtId], references: [id])
+  scheduleId      Int
+  schedule        courtShedules @relation(fields: [scheduleId], references: [id])
+  userId          Int
+  user            Base_user     @relation("bookingPlayer", fields: [userId], references: [id])
+  refereeId       Int?
+  referee         Base_user?    @relation("bookingReferee", fields: [refereeId], references: [id])
 }

@@ -1,5 +1,6 @@
 const DEFAULT = {
   id: true,
+  photo: true,
   dni: true,
   name: true,
   email: true,
